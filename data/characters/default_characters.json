@@ -1,0 +1,37 @@
+{
+  "characters": [
+    {
+      "id": "bonk_knight",
+      "name": "Bonk Knight",
+      "max_hp": 120,
+      "move_speed": 1.65,
+      "base_damage": 18,
+      "attacks_per_sec": 1.4,
+      "starting_projectiles": 1,
+      "color_hex": "#4AA3FF",
+      "mesh_preset_id": 1
+    },
+    {
+      "id": "spark_runner",
+      "name": "Spark Runner",
+      "max_hp": 85,
+      "move_speed": 2.25,
+      "base_damage": 13,
+      "attacks_per_sec": 2.2,
+      "starting_projectiles": 1,
+      "color_hex": "#FFD166",
+      "mesh_preset_id": 2
+    },
+    {
+      "id": "heavy_troll",
+      "name": "Heavy Smasher",
+      "max_hp": 170,
+      "move_speed": 1.25,
+      "base_damage": 28,
+      "attacks_per_sec": 0.95,
+      "starting_projectiles": 2,
+      "color_hex": "#EF476F",
+      "mesh_preset_id": 3
+    }
+  ]
+}

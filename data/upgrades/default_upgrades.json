@@ -1,0 +1,54 @@
+{
+  "upgrades": [
+    {
+      "id": "swift_boots",
+      "name": "Botas Velices",
+      "description": "+15% velocidad de movimiento",
+      "stat": "STAT_MOVE_SPEED",
+      "add_value": 0.0,
+      "mul_value": 0.15,
+      "rarity": "RARITY_COMMON",
+      "max_stacks": 5
+    },
+    {
+      "id": "heavy_impact",
+      "name": "Impacto Pesado",
+      "description": "+6 dano base por golpe",
+      "stat": "STAT_DAMAGE",
+      "add_value": 6.0,
+      "mul_value": 0.0,
+      "rarity": "RARITY_COMMON",
+      "max_stacks": 8
+    },
+    {
+      "id": "rapid_trigger",
+      "name": "Cadencia Frenetica",
+      "description": "+20% velocidad de ataque",
+      "stat": "STAT_FIRE_RATE",
+      "add_value": 0.0,
+      "mul_value": 0.20,
+      "rarity": "RARITY_RARE",
+      "max_stacks": 5
+    },
+    {
+      "id": "extra_bonk",
+      "name": "Proyectil Extra",
+      "description": "+1 proyectil o golpe adicional",
+      "stat": "STAT_PROJECTILE_COUNT",
+      "add_value": 1.0,
+      "mul_value": 0.0,
+      "rarity": "RARITY_EPIC",
+      "max_stacks": 3
+    },
+    {
+      "id": "vital_core",
+      "name": "Nucleo Vital",
+      "description": "+25 HP maximo y cura 25 HP",
+      "stat": "STAT_MAX_HP",
+      "add_value": 25.0,
+      "mul_value": 0.0,
+      "rarity": "RARITY_COMMON",
+      "max_stacks": 6
+    }
+  ]
+}
