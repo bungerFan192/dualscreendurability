@@ -1,0 +1,81 @@
+name: Build NDS ROM
+
+on:
+  push:
+    branches: [ "main", "master" ]
+    paths:
+      - "source/**"
+      - "include/**"
+      - "data/**"
+      - "assets/**"
+      - "tools/**"
+      - "Makefile"
+      - "Makefile.nds"
+      - ".github/workflows/build-nds.yml"
+  pull_request:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  validate-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Pillow
+        run: python3 -m pip install --upgrade pip pillow
+
+      - name: Validate JSONs, convert PNGs, and generate C header
+        run: python3 tools/validate_and_generate.py
+
+      - name: Cache Wonderful Toolchain & BlocksDS
+        id: cache-wf
+        uses: actions/cache@v4
+        with:
+          path: /opt/wonderful
+          key: wonderful-blocksds-linux-x86_64-v1
+
+      - name: Install Wonderful Toolchain & BlocksDS
+        if: steps.cache-wf.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends curl ca-certificates tar gzip xz-utils make build-essential
+
+          sudo mkdir -p /opt/wonderful
+          sudo chown -R "$RUNNER_USER:$RUNNER_GROUP" /opt/wonderful
+
+          curl -fsSL https://wonderful.asie.pl/bootstrap/wf-bootstrap-x86_64.tar.gz -o /tmp/wf-bootstrap-x86_64.tar.gz
+          tar -xzf /tmp/wf-bootstrap-x86_64.tar.gz -C /opt/wonderful/
+          rm -f /tmp/wf-bootstrap-x86_64.tar.gz
+
+          export PATH="/opt/wonderful/bin:$PATH"
+          export WONDERFUL_TOOLCHAIN="/opt/wonderful"
+
+          wf-pacman -Syu --noconfirm wf-tools
+          wf-config repo enable blocksds
+          wf-pacman -Syu --noconfirm
+          wf-pacman -S --noconfirm blocksds-toolchain
+
+      - name: Build NDS ROM (.nds)
+        run: |
+          set -euo pipefail
+          export PATH="/opt/wonderful/bin:$PATH"
+          export WONDERFUL_TOOLCHAIN="/opt/wonderful"
+          source /opt/wonderful/bin/wf-env
+          python3 tools/validate_and_generate.py
+          make -f Makefile.nds -j"$(nproc)"
+          ls -lh *.nds
+
+      - name: Upload NDS Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nds-megabonk-rom
+          path: "*.nds"
+          if-no-files-found: error
