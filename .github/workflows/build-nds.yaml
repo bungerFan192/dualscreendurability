@@ -49,7 +49,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends curl ca-certificates tar gzip xz-utils make build-essential
 
           sudo mkdir -p /opt/wonderful
-          sudo chown -R "$(id -un):$(id -gn)" /opt/wonderful
+          sudo chown -R "$WF_USER:$WF_GROUP" /opt/wonderful
 
           curl -fsSL https://wonderful.asie.pl/bootstrap/wf-bootstrap-x86_64.tar.gz -o /tmp/wf-bootstrap-x86_64.tar.gz
           tar -xzf /tmp/wf-bootstrap-x86_64.tar.gz -C /opt/wonderful/
