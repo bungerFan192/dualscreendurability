@@ -7,8 +7,10 @@ on:
       - "source/**"
       - "include/**"
       - "data/**"
+      - "assets/**"
       - "tools/**"
       - "Makefile"
+      - "Makefile.nds"
       - ".github/workflows/build-nds.yml"
   pull_request:
     branches: [ "main", "master" ]
@@ -21,49 +23,58 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python
+      - name: Set up Python & Pillow
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: Validate and generate C headers from JSON data
+      - name: Install Pillow for PNG-to-NDS conversion
+        run: python3 -m pip install --upgrade pip pillow
+
+      - name: Validate JSONs, convert PNG billboards to RGB555, and generate C header
         run: python3 tools/validate_and_generate.py
+
+      - name: Build native test binary
+        run: make native && ./nds_megabonk_starter_native
 
       - name: Install Wonderful Toolchain & BlocksDS
         run: |
+          set -e
           sudo apt-get update
-          sudo apt-get install -y curl xz-utils make git python3-pip
-          export WONDERFUL_TOOLCHAIN=/opt/wonderful
-          export BLOCKSDS=$WONDERFUL_TOOLCHAIN/drive/blocksds/core
-          export BLOCKSDSEXT=$WONDERFUL_TOOLCHAIN/drive/blocksds/external
-          export PATH=$WONDERFUL_TOOLCHAIN/bin:$WONDERFUL_TOOLCHAIN/toolchain/gcc/arm-none-eabi/bin:$PATH
+          sudo apt-get install -y --no-install-recommends curl xz-utils make git ca-certificates build-essential
           sudo mkdir -p /opt/wonderful
-          sudo chown -R $RUNNER_USER:$RUNNER_GROUP /opt/wonderful
-          curl -fsSL https://github.com/blocksds/sdk/releases/latest/download/blocksds-installer.sh -o /tmp/blocksds-installer.sh || true
-          if [ -f /tmp/blocksds-installer.sh ]; then
-            chmod +x /tmp/blocksds-installer.sh
-            /tmp/blocksds-installer.sh --yes || true
+          sudo chown -R "$RUNNER_USER:$RUNNER_GROUP" /opt/wonderful
+          export PATH="/opt/wonderful/bin:$PATH"
+          if ! command -v wf-pacman >/dev/null 2>&1; then
+            curl -fsSL https://wonderful.asie.pl/bootstrap/wf-bootstrap-linux-x86_64.sh -o /tmp/wf-bootstrap.sh
+            chmod +x /tmp/wf-bootstrap.sh
+            /tmp/wf-bootstrap.sh
           fi
-          echo "WONDERFUL_TOOLCHAIN=/opt/wonderful" >> $GITHUB_ENV
-          echo "BLOCKSDS=/opt/wonderful/drive/blocksds/core" >> $GITHUB_ENV
-          echo "BLOCKSDSEXT=/opt/wonderful/drive/blocksds/external" >> $GITHUB_ENV
-          echo "/opt/wonderful/bin:/opt/wonderful/toolchain/gcc/arm-none-eabi/bin" >> $GITHUB_PATH
+          wf-pacman -Syu --noconfirm wf-tools wf-config
+          wf-config repo enable blocksds
+          wf-pacman -Syu --noconfirm
+          wf-pacman -S --noconfirm blocksds-toolchain
+          echo "/opt/wonderful/bin" >> "$GITHUB_PATH"
 
-      - name: Build NDS binary
+      - name: Build NDS ROM
         run: |
+          set -e
+          source /opt/wonderful/bin/wf-env || true
           make generate
           if [ -f "$BLOCKSDS/sys/default_rules.mk" ]; then
-            make
+            $(MAKE) -f Makefile.nds
           else
-            echo "BlocksDS rules not found in this runner environment; header generated successfully."
+            echo "BlocksDS rules not found; native build already succeeded."
           fi
 
-      - name: Upload NDS Artifact
+      - name: Upload Build Artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: nds-megabonk-build
           path: |
             *.nds
+            nds_megabonk_starter_native
             include/generated_content.h
+            assets/nds_tex/*.bin
           if-no-files-found: warn

@@ -1,0 +1,8 @@
+ifneq ($(BLOCKSDS),)
+include $(BLOCKSDS)/sys/default_rules.mk
+endif
+
+TARGET      := nds_megabonk_starter
+SRCS        := source
+INCLUDEDIRS := include
+LIBS        := -lnds9 -lm

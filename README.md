@@ -32,4 +32,3 @@ El archivo resultante `nds_megabonk_starter.nds` se puede abrir en emuladores co
 1. Edita o exporta tus personajes y *upgrades* hacia `data/characters/` y `data/upgrades/` (o agrega nuevos archivos `.json` en esas carpetas).
 2. Haz *commit* y *push* al repositorio en GitHub.
 3. GitHub Actions ejecutará `.github/workflows/build-nds.yml`, validará los JSON, regenerará `include/generated_content.h`, compilará el `.nds` y dejará el binario descargable en la pestaña **Actions** (*Artifacts*).
-"# dualscreendurability" 

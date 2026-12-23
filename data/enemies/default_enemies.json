@@ -1,0 +1,37 @@
+{
+  "enemies": [
+    {
+      "id": "goblin_rusher",
+      "name": "Goblin Rusher",
+      "max_hp": 26,
+      "move_speed": 0.95,
+      "contact_damage": 8,
+      "xp_drop": 10,
+      "scale": 1.0,
+      "color_hex": "#EF476F",
+      "min_wave": 1
+    },
+    {
+      "id": "slime_tank",
+      "name": "Slime Tank",
+      "max_hp": 65,
+      "move_speed": 0.55,
+      "contact_damage": 14,
+      "xp_drop": 22,
+      "scale": 1.35,
+      "color_hex": "#9B5DE5",
+      "min_wave": 2
+    },
+    {
+      "id": "wasp_swarm",
+      "name": "Wasp Swarm",
+      "max_hp": 16,
+      "move_speed": 1.45,
+      "contact_damage": 6,
+      "xp_drop": 8,
+      "scale": 0.8,
+      "color_hex": "#F15BB5",
+      "min_wave": 1
+    }
+  ]
+}
